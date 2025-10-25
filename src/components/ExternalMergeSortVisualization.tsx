@@ -113,18 +113,19 @@ export function ExternalMergeSortVisualization() {
       const pagesInRun = Math.min(bufferPages, numPages - i);
       const startElement = i * pageSize;
       const endElement = (i + pagesInRun) * pageSize;
-      const runValues = data
-        .slice(startElement, endElement)
-        .sort((a, b) => a - b);
+      const runSlice = data.slice(startElement, endElement);
 
       diskReads += pagesInRun;
       diskWrites += pagesInRun;
 
       const runPages: Page[] = [];
-      for (let j = 0; j < runValues.length; j += pageSize) {
+      for (let j = 0; j < runSlice.length; j += pageSize) {
+        const pageValues = runSlice
+          .slice(j, j + pageSize)
+          .sort((a, b) => a - b); // Sort only this page
         runPages.push({
           id: pageId++,
-          values: runValues.slice(j, j + pageSize),
+          values: pageValues,
         });
       }
 
